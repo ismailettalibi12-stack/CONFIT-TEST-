@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>ConflictIQ • Interactive Business English & Conflict Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0e0f14;
+    --surface: #161820;
+    --surface2: #1e2029;
+    --border: #2a2d3a;
+    --accent: #e8c97a;
+    --accent2: #4ecdc4;
+    --accent3: #ff6b6b;
+    --text: #e8e9f0;
+    --muted: #7a7d90;
+    --success: #56cfaa;
+    --error: #ff6b6b;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; line-height: 1.7; min-height: 100vh; }
+  header { position: sticky; top: 0; z-index: 100; background: rgba(14,15,20,0.96); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .progress-bar-wrap { background: var(--border); height: 4px; border-radius: 2px; width: 200px; }
+  .progress-bar { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0%; transition: width 0.3s ease; }
+  .score-badge { font-size: 0.8rem; font-weight: 600; color: var(--accent); letter-spacing: 0.1em; background: rgba(232,201,122,0.1); padding: 4px 12px; border-radius: 40px; }
+  .nav-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 64px; z-index: 99; overflow-x: auto; }
+  .nav-tab { padding: 14px 26px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); font-weight: 500; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(232,201,122,0.05); }
+  .tab-panel { display: none; animation: fadeUp 0.4s ease; }
+  .tab-panel.active { display: block; }
+  .hero { padding: 3rem 2rem 2rem; max-width: 900px; margin: 0 auto; text-align: center; }
+  h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 900; margin-bottom: 1rem; }
+  h1 span { color: var(--accent); }
+  .section { max-width: 860px; margin: 0 auto 2rem; padding: 0 2rem; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 12px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .reading-card, .question-card, .grammar-card, .listening-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 1.2rem; transition: all 0.2s; }
+  .card-header { background: linear-gradient(135deg, var(--surface2), var(--surface)); border-bottom: 1px solid var(--border); padding: 1rem 1.8rem; display: flex; align-items: center; gap: 10px; }
+  .card-body { padding: 1.5rem 1.8rem; color: #c5c7d6; }
+  .reading-body { max-height: 340px; overflow-y: auto; padding: 1.2rem 1.8rem; }
+  .expand-btn { width: 100%; background: none; border: none; border-top: 1px solid var(--border); color: var(--muted); padding: 10px; cursor: pointer; font-weight: 500; transition: 0.2s; }
+  .expand-btn:hover { color: var(--text); background: var(--surface2); }
+  .list-block { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 1rem; margin: 1rem 0; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; cursor: pointer; transition: 0.2s; }
+  .option.selected { border-color: var(--accent2); background: rgba(78,205,196,0.08); }
+  .radio-custom { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; }
+  .option.selected .radio-custom { border-color: var(--accent2); }
+  .option.selected .radio-custom::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); }
+  .fill-input, .listening-input, .correction-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-family: 'DM Sans', sans-serif; color: var(--text); transition: 0.2s; }
+  .fill-input:focus, .listening-input:focus, .correction-input:focus { border-color: var(--accent); outline: none; }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-select { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; color: var(--text); cursor: pointer; }
+  .feedback { margin-top: 12px; font-size: 0.8rem; padding: 6px 14px; border-radius: 40px; display: none; align-items: center; gap: 8px; width: fit-content; }
+  .feedback.show { display: inline-flex; }
+  .feedback.ok { background: rgba(86,207,170,0.15); color: var(--success); border: 1px solid rgba(86,207,170,0.4); }
+  .feedback.bad { background: rgba(255,107,107,0.12); color: var(--error); border: 1px solid rgba(255,107,107,0.3); }
+  .question-card.correct { border-left: 4px solid var(--success); }
+  .question-card.incorrect { border-left: 4px solid var(--error); }
+  .correct-input, .correct-select { border-color: var(--success) !important; background: rgba(86,207,170,0.05); }
+  .wrong-input, .wrong-select { border-color: var(--error) !important; background: rgba(255,107,107,0.05); }
+  .btn-submit { background: linear-gradient(135deg, var(--accent), #d4a843); color: #0e0f14; border: none; border-radius: 40px; padding: 12px 40px; font-weight: 700; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 14px rgba(232,201,122,0.3); }
+  .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 40px; padding: 10px 28px; cursor: pointer; }
+  .results-banner { display: none; background: var(--surface); border-radius: 28px; padding: 1.8rem; text-align: center; margin-bottom: 2rem; border: 1px solid var(--border); }
+  .results-banner.show { display: block; animation: bounceIn 0.5s ease; }
+  .score-big { font-size: 3.5rem; font-weight: 900; font-family: 'Playfair Display', serif; }
+  .score-big.great { color: var(--success); }
+  .live-correct { font-size: 0.8rem; background: var(--surface2); padding: 4px 12px; border-radius: 40px; color: var(--accent2); }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes bounceIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @media (max-width: 640px) { .match-grid { grid-template-columns: 1fr; } .section { padding: 0 1rem; } header { padding: 0 1rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-dot"></div> ConflictIQ</div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="score-badge" id="headerScore">📊 0%</div>
+</header>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('reading', this)">📖 Reading</button>
+  <button class="nav-tab" onclick="switchTab('listening', this)">🎧 Listening</button>
+  <button class="nav-tab" onclick="switchTab('grammar', this)">✏️ Grammar</button>
+</div>
+
+<!-- ================= READING TAB (INTERACTIVE ANSWERS) ================= -->
+<div id="tab-reading" class="tab-panel active">
+<div class="hero">
+  <div class="tag">⚡ Real‑time feedback</div>
+  <h1>Conflict <span>Management</span><br>at Work</h1>
+  <p class="hero-sub">Interact with each question — get instant correct/incorrect feedback. Your progress updates live.</p>
+  <div class="meta-pills"><div class="pill">✅ <span id="liveReadingCorrect">0</span>/6 correct</div></div>
+</div>
+
+<div class="section">
+  <h2 class="section-title">Reading Passage</h2>
+  <div class="reading-card"><div class="card-header"><div class="card-header-dot"></div><h3>Core principles</h3></div>
+  <div class="reading-body" id="readingBody"><p>Managers should be sensitive to when teasing starts to become hurtful. They should be prepared to <strong>step in and have a quiet word</strong> with the team members involved. The manager should inform those involved that, while plenty of communication is encouraged, it's important that there is respect for other people and that certain standards of behaviour are expected at work. The manager should have noted examples of the types of behaviour or language that have been used that are inappropriate at work, so that those involved will understand what is <strong>unacceptable</strong>.</p><p>It's much easier to have this conversation <strong>as soon as</strong> a manager starts to have concerns about behaviour or early signs of conflict — to prevent habits from being formed and to ensure that the manager is taken seriously. If managers ignore unacceptable behaviour, <strong>problems will get worse</strong> until the disciplinary process has to be used or a formal complaint is made.</p><p><strong>Obvious sources:</strong> bullying, discrimination, poor attendance. <strong>Less obvious:</strong> taking credit for others' work, interrupting, excluding from social events.</p><p>Managers must have regular one-to-one conversations; return-to-work interviews help uncover conflict issues.</p></div>
+  <button class="expand-btn" onclick="toggleReading()">▼ Expand reading</button></div>
+</div>
+
+<div class="section"><h2 class="section-title">Interactive Questions</h2><div class="quiz-grid" id="quizGrid">
+  <div class="question-card" id="card1"><div class="q-number">Q1</div><p class="q-text">What should managers do when teasing becomes hurtful?</p><div class="options" id="q1">
+    <label class="option" onclick="selectRadio('q1','a')"><input type="radio" name="q1" value="a" style="display:none;"><div class="radio-custom"></div> Ignore it</label>
+    <label class="option" onclick="selectRadio('q1','b')"><input type="radio" name="q1" value="b" style="display:none;"><div class="radio-custom"></div> Step in and have a quiet word</label>
+    <label class="option" onclick="selectRadio('q1','c')"><input type="radio" name="q1" value="c" style="display:none;"><div class="radio-custom"></div> Wait for a formal complaint</label>
+  </div><div class="feedback" id="fb1"></div></div>
+
+  <div class="question-card" id="card2"><div class="q-number">Q2</div><p class="q-text">Employees need to understand what is __________.</p><input class="fill-input" id="q2fill" type="text" placeholder="Type answer..."><div class="feedback" id="fb2"></div></div>
+
+  <div class="question-card" id="card3"><div class="q-number">Q3</div><p class="q-text">Why should managers act as soon as conflict develops?</p><div class="options" id="q3">
+    <label class="option" onclick="selectRadio('q3','a')"><input type="radio" name="q3" value="a" style="display:none;"><div class="radio-custom"></div> To prevent habits and be taken seriously</label>
+    <label class="option" onclick="selectRadio('q3','b')"><input type="radio" name="q3" value="b" style="display:none;"><div class="radio-custom"></div> To avoid conversations</label>
+    <label class="option" onclick="selectRadio('q3','c')"><input type="radio" name="q3" value="c" style="display:none;"><div class="radio-custom"></div> Let employees solve it</label>
+  </div><div class="feedback" id="fb3"></div></div>
+
+  <div class="question-card" id="card4"><div class="q-number">Q4</div><p class="q-text">What happens if managers ignore unacceptable behaviour?</p><div class="options" id="q4">
+    <label class="option" onclick="selectRadio('q4','a')"><input type="radio" name="q4" value="a" style="display:none;"><div class="radio-custom"></div> Problems improve</label>
+    <label class="option" onclick="selectRadio('q4','b')"><input type="radio" name="q4" value="b" style="display:none;"><div class="radio-custom"></div> Problems worsen until disciplinary action</label>
+    <label class="option" onclick="selectRadio('q4','c')"><input type="radio" name="q4" value="c" style="display:none;"><div class="radio-custom"></div> Employees become more polite</label>
+  </div><div class="feedback" id="fb4"></div></div>
+
+  <div class="question-card" id="card5"><div class="q-number">Q5</div><p class="q-text">Why are return-to-work interviews valuable?</p><div class="options" id="q5">
+    <label class="option" onclick="selectRadio('q5','a')"><input type="radio" name="q5" value="a" style="display:none;"><div class="radio-custom"></div> Opportunity to ask about conflict</label>
+    <label class="option" onclick="selectRadio('q5','b')"><input type="radio" name="q5" value="b" style="display:none;"><div class="radio-custom"></div> Avoids conversations</label>
+    <label class="option" onclick="selectRadio('q5','c')"><input type="radio" name="q5" value="c" style="display:none;"><div class="radio-custom"></div> Encourages absenteeism</label>
+  </div><div class="feedback" id="fb5"></div></div>
+
+  <div class="question-card" id="card6"><div class="q-number">Q6</div><p class="q-text">Match words with their <strong>opposites</strong>:</p><div class="match-grid">
+    <div class="match-word">Appropriate</div><select class="match-select" id="m1" onchange="validateMatching()"><option value="">— Select —</option><option value="Unacceptable">Unacceptable</option><option value="Impolite">Impolite</option><option value="Informal">Informal</option></select>
+    <div class="match-word">Acceptable</div><select class="match-select" id="m2" onchange="validateMatching()"><option value="">— Select —</option><option value="Unacceptable">Unacceptable</option><option value="Impolite">Impolite</option><option value="Informal">Informal</option></select>
+    <div class="match-word">Polite</div><select class="match-select" id="m3" onchange="validateMatching()"><option value="">— Select —</option><option value="Impolite">Impolite</option><option value="Unacceptable">Unacceptable</option><option value="Formal">Formal</option></select>
+    <div class="match-word">Formal</div><select class="match-select" id="m4" onchange="validateMatching()"><option value="">— Select —</option><option value="Informal">Informal</option><option value="Impolite">Impolite</option><option value="Unacceptable">Unacceptable</option></select>
+  </div><div class="feedback" id="fb6"></div></div>
+</div></div>
+
+<div class="submit-wrap"><div class="results-banner" id="resultsBanner"><div class="score-big" id="scoreBig">0%</div><div class="score-label">Final Score</div><div class="score-msg" id="scoreMsg"></div></div>
+<button class="btn-submit" onclick="submitReading()">✅ Submit & Get Certificate</button>
+<button class="btn-secondary" onclick="resetReading()">↺ Reset All</button></div>
+</div>
+
+<!-- ================= LISTENING TAB ================= -->
+<div id="tab-listening" class="tab-panel"><div class="hero"><h1>Resolving <span>Disputes</span></h1><p class="hero-sub">Interactive listening — each answer validates instantly.</p></div>
+<div class="section"><h2 class="section-title">Part A — Interview (CEDR)</h2>
+  <div class="listening-card"><div class="card-body">
+    <p><strong>1. When was the centre founded?</strong> <input class="fill-input" id="la1" type="text" placeholder="Year..." oninput="validateListening('la1','1990')"></p>
+    <p><strong>2. Where is it located?</strong> <input class="fill-input" id="la2" type="text" placeholder="City..." oninput="validateListening('la2','london')"></p>
+    <p><strong>3. What does it do?</strong> <input class="fill-input" id="la3" type="text" placeholder="Main activity..." oninput="validateListeningPartial('la3',['mediation','dispute resolution','training mediators'])"></p>
+    <p><strong>4. How many mediators trained?</strong> <input class="fill-input" id="la4" type="text" placeholder="Number..." oninput="validateListeningPartial('la4',['thousands','over 10,000','10000'])"></p>
+  </div></div>
+  <h2 class="section-title">Part B — Causes of Conflict</h2>
+  <div class="listening-card"><div class="card-body">
+    <p>Key problem: inappropriate <input class="listening-input" id="lb1" type="text" placeholder="..." oninput="validateListening('lb1','behaviour')"> or no <input class="listening-input" id="lb2" type="text" placeholder="..." oninput="validateListening('lb2','communication')">.</p>
+    <p>Managers are not <input class="listening-input" id="lb3" type="text" placeholder="..." oninput="validateListening('lb3','communicating')"> with employees.</p>
+    <p>Legislation around sex discrimination and <input class="listening-input" id="lb4" type="text" placeholder="..." oninput="validateListening('lb4','harassment')"> <input class="listening-input" id="lb5" type="text" placeholder="..." oninput="validateListening('lb5','at')"> work practices.</p>
+    <p>Clash of personalities, <input class="listening-input" id="lb6" type="text" placeholder="..." oninput="validateListening('lb6','bullying')">, many <input class="listening-input" id="lb7" type="text" placeholder="..." oninput="validateListening('lb7','employees')"> feel workloads oppressive.</p>
+  </div></div>
+  <h2 class="section-title">Part C — Resolution Steps</h2>
+  <div class="listening-card"><div class="card-body"><ul class="notes-list" style="list-style:none">
+    <li>1. Have an early <select class="match-select" id="lc1" onchange="validateListeningSelect('lc1','intervention')"><option value="">—</option><option value="intervention">intervention</option><option value="meeting">meeting</option></select></li>
+    <li>2. Recognise there is a <select class="match-select" id="lc2" onchange="validateListeningSelect('lc2','dispute')"><option value="">—</option><option value="dispute">dispute</option><option value="conflict">conflict</option></select></li>
+    <li>3. Have a good <select class="match-select" id="lc3" onchange="validateListeningSelect('lc3','process')"><option value="">—</option><option value="process">process</option><option value="approach">approach</option></select></li>
+    <li>4. Allow enough <select class="match-select" id="lc4" onchange="validateListeningSelect('lc4','time')"><option value="">—</option><option value="time">time</option><option value="resources">resources</option></select></li>
+    <li>5. Have a good <select class="match-select" id="lc5" onchange="validateListeningSelect('lc5','mediator')"><option value="">—</option><option value="mediator">mediator</option><option value="facilitator">facilitator</option></select></li>
+    <li>6. Difficult issues are <select class="match-select" id="lc6" onchange="validateListeningSelect('lc6','addressed')"><option value="">—</option><option value="addressed">addressed</option><option value="discussed">discussed</option></select></li>
+    <li>7. Improve levels of <select class="match-select" id="lc7" onchange="validateListeningSelect('lc7','trust')"><option value="">—</option><option value="trust">trust</option><option value="communication">communication</option></select></li>
+    <li>8. Find a <select class="match-select" id="lc8" onchange="validateListeningSelect('lc8','resolution')"><option value="">—</option><option value="resolution">resolution</option><option value="solution">solution</option></select></li>
+  </ul></div></div>
+  <div class="submit-wrap"><button class="btn-secondary" onclick="revealListening()">🔍 Reveal Suggested Answers</button><div class="feedback info" id="listeningFeedback" style="margin-top:1rem; display:none;"></div></div>
+</div>
+
+<!-- ================= GRAMMAR TAB (INTERACTIVE) ================= -->
+<div id="tab-grammar" class="tab-panel"><div class="hero"><h1>Conditionals <span>& Negotiating</span></h1><p class="hero-sub">Interactive grammar — correct mistakes and match clauses with live validation.</p></div>
+<div class="section"><h2 class="section-title">Grammar Reference</h2><div class="grammar-ref"><h4>First Conditional</h4><div class="formula">if + present simple, will + infinitive</div><div class="example-box">If you sign today, we'll give 10% discount.</div><h4>Second Conditional</h4><div class="formula">if + past simple, would + infinitive</div><div class="example-box">If he made more eye contact, he'd be a better negotiator.</div></div>
+<h2 class="section-title">Exercise 1 — Correct the Mistake</h2>
+<div class="question-card" id="g1card"><div class="q-number">1</div><p class="q-text">✘ If you pay in dollars, <span style="color:var(--error); text-decoration:line-through;">we would deliver</span> next week.</p><input class="correction-input" id="g1" type="text" placeholder="Type corrected sentence..." oninput="validateGrammarCorrection('g1',['if you pay in dollars, we\'ll deliver next week','if you pay in dollars, we will deliver next week'])"><div class="feedback" id="g1fb"></div></div>
+<div class="question-card" id="g2card"><div class="q-number">2</div><p class="q-text">✘ If <span style="color:var(--error); text-decoration:line-through;">I would have</span> his number, I would phone him.</p><input class="correction-input" id="g2" type="text" placeholder="Type corrected sentence..." oninput="validateGrammarCorrection('g2',['if i had his number, i would phone him','if i had his number, i\'d phone him'])"><div class="feedback" id="g2fb"></div></div>
+<div class="question-card" id="g3card"><div class="q-number">3</div><p class="q-text">✘ If the goods <span style="color:var(--error); text-decoration:line-through;">will arrive</span> tomorrow, I'll collect them.</p><input class="correction-input" id="g3" type="text" placeholder="Type corrected sentence..." oninput="validateGrammarCorrection('g3',['if the goods arrive tomorrow, i\'ll collect them','if the goods arrive tomorrow, i will collect them'])"><div class="feedback" id="g3fb"></div></div>
+<div class="question-card" id="g4card"><div class="q-number">4</div><p class="q-text">✘ If the cars <span style="color:var(--error); text-decoration:line-through;">would be</span> more reliable, more people would buy them.</p><input class="correction-input" id="g4" type="text" placeholder="Type corrected sentence..." oninput="validateGrammarCorrection('g4',['if the cars were more reliable, more people would buy them'])"><div class="feedback" id="g4fb"></div></div>
+
+<h2 class="section-title">Exercise 2 — Match to make conditional offers</h2>
+<div id="matchContainer"></div></div>
+<div class="submit-wrap"><div class="results-banner" id="grammarResults"><div class="score-big" id="grammarScoreBig">0%</div><div class="score-label">Grammar Score</div><div class="score-msg" id="grammarScoreMsg"></div></div>
+<button class="btn-submit" onclick="submitGrammar()">Check Grammar Mastery</button><button class="btn-secondary" onclick="resetGrammar()">↺ Reset Grammar</button></div>
+</div>
+<footer>ConflictIQ — live interactive answers • Business English & CPD</footer>
+
+<script>
+// ------------------ GLOBAL HELPERS ------------------
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-'+tabId).classList.add('active');
+  btn.classList.add('active');
+  if(tabId === 'reading') updateReadingLiveScore();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---------- READING: INTERACTIVE REAL-TIME VALIDATION ----------
+const readingKeys = { q1:'b', q2:['unacceptable','unacceptable.'], q3:'a', q4:'b', q5:'a', m1:'Unacceptable', m2:'Unacceptable', m3:'Impolite', m4:'Informal' };
+function selectRadio(group, val) {
+  if(document.querySelector(`input[name="${group}"]:checked`)) document.querySelector(`input[name="${group}"]:checked`).checked = false;
+  const radio = document.querySelector(`input[name="${group}"][value="${val}"]`);
+  if(radio) radio.checked = true;
+  document.querySelectorAll(`#${group} .option`).forEach(opt => opt.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  validateRadio(group, val);
+}
+function validateRadio(group, val) {
+  const correct = readingKeys[group];
+  const isOk = val === correct;
+  const card = document.getElementById(group === 'q1' ? 'card1' : group === 'q3' ? 'card3' : group === 'q4' ? 'card4' : 'card5');
+  const fb = document.getElementById(group === 'q1' ? 'fb1' : group === 'q3' ? 'fb3' : group === 'q4' ? 'fb4' : 'fb5');
+  if(isOk) { showFeedback(fb, true, '✓ Correct!'); card.classList.add('correct'); card.classList.remove('incorrect'); }
+  else { showFeedback(fb, false, '✗ Not right. Check the passage.'); card.classList.add('incorrect'); card.classList.remove('correct'); }
+  updateReadingLiveScore();
+}
+function validateFillQ2() {
+  const val = document.getElementById('q2fill').value.trim().toLowerCase().replace(/[.,!?]/g,'');
+  const correct = readingKeys.q2;
+  const isOk = correct.includes(val);
+  const card = document.getElementById('card2');
+  const fb = document.getElementById('fb2');
+  if(isOk) { showFeedback(fb, true, '✓ Perfect! “unacceptable” is correct.'); card.classList.add('correct'); card.classList.remove('incorrect'); }
+  else { showFeedback(fb, false, '✗ Hint: The passage says “what is ______.”'); card.classList.add('incorrect'); card.classList.remove('correct'); }
+  updateReadingLiveScore();
+}
+function validateMatching() {
+  const m1 = document.getElementById('m1').value, m2 = document.getElementById('m2').value, m3 = document.getElementById('m3').value, m4 = document.getElementById('m4').value;
+  const ok1 = m1 === readingKeys.m1, ok2 = m2 === readingKeys.m2, ok3 = m3 === readingKeys.m3, ok4 = m4 === readingKeys.m4;
+  [m1,m2,m3,m4].forEach((v,i) => { const el = document.getElementById(`m${i+1}`); if(el) el.classList.toggle('correct-select', (i===0?ok1:i===1?ok2:i===2?ok3:ok4)); });
+  const allOk = ok1 && ok2 && ok3 && ok4;
+  const card = document.getElementById('card6');
+  const fb = document.getElementById('fb6');
+  if(allOk) { showFeedback(fb, true, '✓ All matches correct!'); card.classList.add('correct'); card.classList.remove('incorrect'); }
+  else { showFeedback(fb, false, `✗ ${[ok1,ok2,ok3,ok4].filter(Boolean).length}/4 correct. (Appropriate↔Unacceptable, Acceptable↔Unacceptable, Polite↔Impolite, Formal↔Informal)`); card.classList.add('incorrect'); card.classList.remove('correct'); }
+  updateReadingLiveScore();
+}
+function updateReadingLiveScore() {
+  let correctCount = 0;
+  const q1val = document.querySelector('input[name="q1"]:checked')?.value;
+  if(q1val === readingKeys.q1) correctCount++;
+  const q2val = document.getElementById('q2fill').value.trim().toLowerCase().replace(/[.,!?]/g,'');
+  if(readingKeys.q2.includes(q2val)) correctCount++;
+  const q3val = document.querySelector('input[name="q3"]:checked')?.value;
+  if(q3val === readingKeys.q3) correctCount++;
+  const q4val = document.querySelector('input[name="q4"]:checked')?.value;
+  if(q4val === readingKeys.q4) correctCount++;
+  const q5val = document.querySelector('input[name="q5"]:checked')?.value;
+  if(q5val === readingKeys.q5) correctCount++;
+  const m1 = document.getElementById('m1').value, m2 = document.getElementById('m2').value, m3 = document.getElementById('m3').value, m4 = document.getElementById('m4').value;
+  if(m1===readingKeys.m1 && m2===readingKeys.m2 && m3===readingKeys.m3 && m4===readingKeys.m4) correctCount++;
+  document.getElementById('liveReadingCorrect').innerText = correctCount;
+  const pct = Math.round((correctCount/6)*100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('headerScore').innerHTML = `📊 ${pct}%`;
+}
+document.getElementById('q2fill')?.addEventListener('input', validateFillQ2);
+document.getElementById('m1')?.addEventListener('change', validateMatching);
+document.getElementById('m2')?.addEventListener('change', validateMatching);
+document.getElementById('m3')?.addEventListener('change', validateMatching);
+document.getElementById('m4')?.addEventListener('change', validateMatching);
+
+function submitReading() { updateReadingLiveScore(); const correct = parseInt(document.getElementById('liveReadingCorrect').innerText); const total=6; const pct=Math.round((correct/total)*100); const banner=document.getElementById('resultsBanner'); document.getElementById('scoreBig').innerText=pct+'%'; document.getElementById('scoreMsg').innerHTML=correct===6?'🌟 Perfect! You mastered conflict management.':`You got ${correct}/${total}. Review the passage for improvement.`; banner.classList.add('show'); banner.scrollIntoView({behavior:'smooth'}); }
+function resetReading() { document.querySelectorAll('input[name="q1"],input[name="q3"],input[name="q4"],input[name="q5"]').forEach(r=>r.checked=false); document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected')); document.getElementById('q2fill').value=''; ['m1','m2','m3','m4'].forEach(id=>document.getElementById(id).value=''); document.querySelectorAll('.question-card').forEach(c=>c.classList.remove('correct','incorrect')); document.querySelectorAll('.feedback').forEach(f=>{f.className='feedback';f.innerHTML='';}); updateReadingLiveScore(); document.getElementById('resultsBanner')?.classList.remove('show'); }
+function showFeedback(el, isOk, msg) { if(!el) return; el.innerHTML=msg; el.className='feedback show '+(isOk?'ok':'bad'); }
+
+// Listening interactive
+function validateListening(id, correctVal) { const el=document.getElementById(id); if(!el) return; const val=el.value.trim().toLowerCase(); const ok=val===correctVal.toLowerCase(); el.classList.toggle('correct',ok); el.classList.toggle('wrong',!ok && val!==''); }
+function validateListeningPartial(id, correctArray) { const el=document.getElementById(id); if(!el) return; const val=el.value.trim().toLowerCase(); const ok=correctArray.some(c=>val.includes(c.toLowerCase())); el.classList.toggle('correct',ok); el.classList.toggle('wrong',!ok && val!==''); }
+function validateListeningSelect(id, correctVal) { const el=document.getElementById(id); if(!el) return; const ok=el.value===correctVal; el.classList.toggle('correct-select',ok); el.classList.toggle('wrong-select',!ok && el.value!==''); }
+function revealListening() { const suggested={la1:'1990',la2:'London',la3:'Mediation and dispute resolution',la4:'Thousands',lb1:'behaviour',lb2:'communication',lb3:'communicating',lb4:'harassment',lb5:'at',lb6:'bullying',lb7:'employees',lc1:'intervention',lc2:'dispute',lc3:'process',lc4:'time',lc5:'mediator',lc6:'addressed',lc7:'trust',lc8:'resolution'}; Object.keys(suggested).forEach(k=>{const el=document.getElementById(k); if(el) { if(el.tagName==='SELECT') el.value=suggested[k]; else el.value=suggested[k]; validateListening(k,suggested[k]);}}); document.getElementById('listeningFeedback').innerHTML='✓ Suggested answers loaded. Compare with your audio.'; document.getElementById('listeningFeedback').style.display='inline-flex'; document.getElementById('listeningFeedback').className='feedback show ok';}
+
+// Grammar interactive
+function validateGrammarCorrection(id, correctOptions) { const el=document.getElementById(id); const val=el.value.trim().toLowerCase().replace(/[.!?]$/,''); const ok=correctOptions.some(opt=>opt.toLowerCase()===val); const fb=document.getElementById(id+'fb'); const card=document.getElementById(id+'card'); if(ok){ showFeedback(fb,true,'✔ Correct!'); card.classList.add('correct'); card.classList.remove('incorrect'); el.classList.add('correct'); } else { if(val) showFeedback(fb,false,'✗ Try again. Check conditional structure.'); else fb.classList.remove('show'); card.classList.remove('correct'); if(val) card.classList.add('incorrect'); el.classList.remove('correct'); } }
+function generateMatchPairs() { const pairs = [{a:'sign today',b:'give you a 10% discount'},{a:'order 100 cases',b:'offer free delivery'},{a:'pay in advance',b:'reduce the price'},{a:'accept our offer',b:'include free installation'},{a:'increase the order',b:'extend the warranty'},{a:'recommend us',b:'send a free sample'},{a:'pay a deposit',b:'offer credit terms'},{a:'confirm by Friday',b:'reserve the stock'}]; const container=document.getElementById('matchContainer'); if(!container) return; container.innerHTML=''; for(let i=0;i<pairs.length;i++){ const idx=i+1; const div=document.createElement('div'); div.className='question-card'; div.id=`matchCard${idx}`; div.innerHTML=`<div class="q-number">${idx}</div><p class="q-text">If you <select class="match-select" id="ma${idx}" onchange="validateMatchPair(${idx})"><option value="">— choose —</option>${pairs.map(p=>`<option value="${p.a}">${p.a}</option>`).join('')}</select>, we'll <select class="match-select" id="mb${idx}" onchange="validateMatchPair(${idx})"><option value="">— choose —</option>${pairs.map(p=>`<option value="${p.b}">${p.b}</option>`).join('')}</select>.</p><div class="feedback" id="matchFb${idx}"></div>`; container.appendChild(div); } }
+function validateMatchPair(idx) { const aVal = document.getElementById(`ma${idx}`).value; const bVal = document.getElementById(`mb${idx}`).value; const pairs = [{a:'sign today',b:'give you a 10% discount'},{a:'order 100 cases',b:'offer free delivery'},{a:'pay in advance',b:'reduce the price'},{a:'accept our offer',b:'include free installation'},{a:'increase the order',b:'extend the warranty'},{a:'recommend us',b:'send a free sample'},{a:'pay a deposit',b:'offer credit terms'},{a:'confirm by Friday',b:'reserve the stock'}]; const expected = pairs[idx-1]; const ok = aVal===expected.a && bVal===expected.b; const fb = document.getElementById(`matchFb${idx}`); const card = document.getElementById(`matchCard${idx}`); if(ok) { showFeedback(fb,true,'✓ Perfect match!'); card.classList.add('correct'); card.classList.remove('incorrect'); } else { if(aVal && bVal) showFeedback(fb,false,'✗ Not the best business conditional.'); else fb.classList.remove('show'); card.classList.remove('correct'); if(aVal || bVal) card.classList.add('incorrect'); } }
+function submitGrammar() { let correct=0; ['g1','g2','g3','g4'].forEach(id=>{ const el=document.getElementById(id); if(el && el.classList.contains('correct')) correct++; }); for(let i=1;i<=8;i++){ const a=document.getElementById(`ma${i}`)?.value; const b=document.getElementById(`mb${i}`)?.value; const pairs=[{a:'sign today',b:'give you a 10% discount'},{a:'order 100 cases',b:'offer free delivery'},{a:'pay in advance',b:'reduce the price'},{a:'accept our offer',b:'include free installation'},{a:'increase the order',b:'extend the warranty'},{a:'recommend us',b:'send a free sample'},{a:'pay a deposit',b:'offer credit terms'},{a:'confirm by Friday',b:'reserve the stock'}]; if(a===pairs[i-1].a && b===pairs[i-1].b) correct++; } const total=12; const pct=Math.round((correct/total)*100); document.getElementById('grammarScoreBig').innerText=pct+'%'; document.getElementById('grammarScoreMsg').innerText=`${correct}/${total} correct. ${pct>=80?'Excellent! Review the rules if needed.':'Keep practicing conditionals.'}`; document.getElementById('grammarResults').classList.add('show'); }
+function resetGrammar() { ['g1','g2','g3','g4'].forEach(id=>{const el=document.getElementById(id); if(el){el.value='';el.classList.remove('correct');}const fb=document.getElementById(id+'fb'); if(fb){fb.className='feedback';}}); for(let i=1;i<=8;i++){ const a=document.getElementById(`ma${i}`); const b=document.getElementById(`mb${i}`); if(a) a.value=''; if(b) b.value=''; const fb=document.getElementById(`matchFb${i}`); if(fb) fb.className='feedback'; const card=document.getElementById(`matchCard${i}`); if(card) card.classList.remove('correct','incorrect'); } document.getElementById('grammarResults')?.classList.remove('show'); }
+function toggleReading() { const body=document.getElementById('readingBody'); const btn=document.querySelector('.expand-btn'); if(body.style.maxHeight && body.style.maxHeight !== '340px'){ body.style.maxHeight='340px'; btn.textContent='▼ Expand reading'; } else { body.style.maxHeight=body.scrollHeight+'px'; btn.textContent='▲ Collapse reading'; } }
+generateMatchPairs();
+window.updateReadingLiveScore = updateReadingLiveScore;
+setTimeout(()=>{ updateReadingLiveScore(); }, 100);
+</script>
+</body>
+</html>
